@@ -1,0 +1,32 @@
+RETO INTEGRADOR: VISION ARTIFICIAL Y MONITOREO INTELIGENTE
+SENATI - Instructor: Ing. Darwin Uzuriaga Claudio
+
+1. Canales BGR y escala de grises
+
+Cuando OpenCV abre una foto la guarda con tres canales: azul, verde y rojo (B, G, R), en ese orden y no en RGB como uno pensaria. Cada pixel tiene tres numeros de 0 a 255 que dicen cuanto de cada color tiene. Al pasar la imagen a escala de grises queda un solo canal que solo dice que tan claro u oscuro es cada pixel. Eso ayuda porque hay tres veces menos datos que procesar y porque muchos algoritmos, como el Haar Cascade o la deteccion de movimiento, se fijan en los cambios de luz y en los bordes, no en el color. Con un solo canal es mas rapido y el color no confunde.
+
+2. Detectar un rostro no es identificar a una persona
+
+Detectar un rostro es solo encontrar donde hay una cara en la imagen y marcarla con un rectangulo. El programa no sabe de quien es la cara. Identificar seria reconocer que esa cara es de una persona en especifico, por ejemplo "esta es Maria", y para eso se necesita otro tipo de modelo y fotos guardadas de esa persona para comparar. En este reto solo hice deteccion.
+
+3. Por que una persona quieta puede seguir detectandose como movimiento
+
+Mi programa compara cada fotograma con el primero, que lo tomo como fondo. Si una persona entra y luego se queda quieta, igual se ve distinta al fondo que se guardo al inicio, porque en el fondo no estaba. Entonces la resta (absdiff) sigue dando diferencia en esa zona y el programa la sigue marcando. En realidad no detecta movimiento como tal, detecta lo que cambio respecto al fondo. Pasa lo mismo si cambia la luz del ambiente o si muevo la camara.
+
+4. Por que hay errores cerca de 24.9, 25 y 25.1 C
+
+La red no aprende la regla exacta "mayor que 25", lo que hace es aprender una curva que va subiendo poco a poco de 0 a 1. Lejos del limite (15 o 40 C) esta muy segura, pero justo cerca de 25 la probabilidad queda cerca de 0.5 y cualquier pequeno error hace que caiga del lado equivocado. Ademas hay pocos datos de entrenamiento que caigan exactamente entre 24.9 y 25.1, asi que la red casi no "vio" esa zona. En mi prueba, 25.0 C debia ser normal (porque la regla es mayor que 25) pero el modelo dio un poco mas de 0.5 y lo marco como alerta.
+
+5. Por que para una regla fija de 25 C bastaria un if
+
+Si ya se que la regla es "si pasa de 25 grados hay alerta", con un simple if temperatura > 25 lo resuelvo sin errores, sin entrenar nada y sin gastar memoria. La red neuronal tiene sentido cuando la regla no se conoce o depende de muchas cosas a la vez (temperatura, humedad, hora, etc.). En este reto se uso para aprender como se entrena un modelo, como se convierte a TensorFlow Lite y como se usa en un monitor, que es lo que se haria en un caso real mas complicado.
+
+MIS RESULTADOS
+
+Exactitud del modelo con los 200 datos de prueba: ________ %
+
+Tamano del archivo modelo.tflite: ________ bytes
+
+Aciertos en la prueba de 15, 20, 24.9, 25, 25.1, 30 y 40 C: ____ de 7
+
+Eventos de movimiento registrados: ________

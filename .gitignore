@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# imagenes de prueba
+images.jpg
+rostros_original.jpg
